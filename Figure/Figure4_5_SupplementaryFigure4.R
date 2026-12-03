@@ -500,10 +500,31 @@ distance_violin <- function(OR){
     comparison = "inter",
     stringsAsFactors = FALSE
   )
+  perm_cells <- sample(OR_df$barcode, cell)   # 第3次抽样 【不变】
   
-  # 合并所有距离数据
-  all_distances <- rbind(within_g1_df, within_g2_df, between_df)
+  PCA_perm <- filtered_mature_OSNs[["pca"]]@cell.embeddings
+  PCA_perm <- t(PCA_perm)
+  PCA_perm <- PCA_perm[1:20, perm_cells]
+  cosine_similarity_perm <- cosine(PCA_perm)
+  cosine_distance_perm <- 1 - cosine_similarity_perm
   
+  # 【新增】把 permutation 距离矩阵转成逐对 data.frame
+  perm_df <- data.frame(
+    gene = OR,
+    cell1 = rep(rownames(cosine_distance_perm), each = ncol(cosine_distance_perm)),
+    cell2 = rep(colnames(cosine_distance_perm), times = nrow(cosine_distance_perm)),
+    distance = as.vector(cosine_distance_perm),
+    type = "permutation",
+    comparison = "permutation",
+    stringsAsFactors = FALSE
+  )
+  # 【新增】只保留严格下三角，去掉对角线、去掉重复对称对
+  perm_df <- perm_df[perm_df$cell1 < perm_df$cell2, ]
+  # ------------------------------------------------------------
+  
+  # 【修改】把 perm_df 也 rbind 进去
+  all_distances <- rbind(within_g1_df, within_g2_df, between_df, perm_df)
+
   # 提取距离值用于统计和绘图
   within_g1_dis <- cosine_distance_df[g1_cells, g1_cells]
   within_g1_dis <- unlist(lapply(2:nrow(within_g1_dis), function(i){
@@ -519,14 +540,8 @@ distance_violin <- function(OR){
   between_dis <- as.vector(cosine_distance_df[g1_cells, g2_cells])
   
   # permutation distance
-  perm_cells <- sample(OR_df$barcode, cell)
-  PCA_df <- filtered_mature_OSNs[["pca"]]@cell.embeddings
-  PCA_df <- t(PCA_df)
-  PCA_df <- PCA_df[1:20, perm_cells]
-  cosine_similarity_df <- cosine(PCA_df)
-  cosine_distance_df <- 1 - cosine_similarity_df
-  perm_dis <- unlist(lapply(2:nrow(cosine_distance_df), function(i){
-    cosine_distance_df[i, 1:(i-1)]
+  perm_dis <- unlist(lapply(2:nrow(cosine_distance_perm), function(i){
+    cosine_distance_perm[i, 1:(i-1)]
   }))
   
   # 创建绘图数据框
