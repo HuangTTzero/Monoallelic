@@ -16,7 +16,7 @@ calculate_ORNs_percentage <- function(Olfr_counts,cutoff){
 }
 cutoffs <- c(0:8,16,32,64,128,256)
 newpalette <- c(brewer.pal(8,"Set2")[8],brewer.pal(9,"Blues")[c(5,3)])
-pdf("~/ATAC-RNAseq/analysis/merge/OR_annalysis/multiome_scRNA_mature_ORNs_UMIs_cutoff_tunning.pdf",width=8)
+pdf("~/F1_OSN/analysis/merge/OR_annalysis/multiome_scRNA_mature_ORNs_UMIs_cutoff_tunning.pdf",width=8)
 i <- "_1"
 cells <- grep(i,colnames(Combined_mOSN),value=TRUE)
 Olfr_counts <- FetchData(object =Combined_mOSN,vars=myORgene,slot = "counts",cells=cells)
@@ -114,7 +114,7 @@ add_dscore_df<-merge(add_dscore_df,OR_dscore%>%dplyr::select(mergescore,merge_ds
 rownames(add_dscore_df)<-add_dscore_df$barcode
 filtered_mature_OSNs$expressed_OR_dscore<-add_dscore_df[rownames(filtered_mature_OSNs@meta.data),3]
 filtered_mature_OSNs$expressed_OR_dscore_type<-add_dscore_df[rownames(filtered_mature_OSNs@meta.data),4]
-save(filtered_mature_OSNs,file="~/ATAC-RNAseq/analysis/merge/OR_annalysis/filtered_mature_OSNs.RData")
+save(filtered_mature_OSNs,file="~/F1_OSN/analysis/merge/OR_annalysis/filtered_mature_OSNs.RData")
 
 OR_celltype_count<-OR_dscore%>%group_by(gene,merge_dscore_type)%>%summarise(cellnumber=n())
 temp_OR_count<-OR_dscore%>%group_by(gene)%>%summarise(count=n())
